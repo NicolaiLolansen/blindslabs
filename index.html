@@ -16,6 +16,11 @@
         <p class="rp-lead">Du betaler 750 kr. og får én tilfældig slab fra en pulje på 600. Her kan du se, hvor tit man får en slab, der er pengene værd.</p>
       </header>
 
+      <div class="sim-launch">
+        <button type="button" class="sim-open" id="sim-open">Køb en slab (750 kr.)</button>
+        <p class="sim-launch-note">Prøv at købe en tilfældig slab fra puljen og se, hvad du får.</p>
+      </div>
+
       <section class="rp-section rp-dash" id="chancer">
         <h2>Hvad er dine chancer?</h2>
         <p>Tallene gælder den pulje, der blev vist i videoen. Priserne svinger fra salg til salg, så hver chance har et interval.</p>
@@ -100,6 +105,30 @@
         <p>Priserne er det, kortene handles til, ikke nødvendigvis det, du får ved et hurtigt salg. Puljen kan være ændret før eventet.</p>
         <p><strong>Ikke finansiel rådgivning.</strong></p>
       </footer>
+    </div>
+  </div>
+
+  <div class="sim-modal" id="sim-modal" hidden>
+    <div class="sim-backdrop" id="sim-backdrop"></div>
+    <div class="sim-dialog" role="dialog" aria-modal="true" aria-labelledby="sim-title">
+      <div class="sim-top">
+        <h2 id="sim-title">Køb en slab</h2>
+        <button type="button" class="sim-close" id="sim-close" aria-label="Luk">×</button>
+      </div>
+      <p class="sim-left" id="sim-left">600 slabs tilbage</p>
+      <div class="sim-reveal" id="sim-reveal">
+        <p class="sim-empty">Tryk på “Køb en slab” og se, hvad du trækker.</p>
+      </div>
+      <div class="sim-actions">
+        <button type="button" class="sim-buy" id="sim-buy">Køb en slab (750 kr.)</button>
+        <button type="button" class="sim-buy10" id="sim-buy10">Køb 10</button>
+        <button type="button" class="sim-reset" id="sim-reset">Nulstil</button>
+      </div>
+      <div class="sim-history-wrap">
+        <div class="sim-history-label">Dine slabs</div>
+        <div class="sim-history" id="sim-history"></div>
+      </div>
+      <div class="sim-tally" id="sim-tally"></div>
     </div>
   </div>
   <script src="data.js"></script>

@@ -527,6 +527,131 @@
       '</ul>';
   }
 
+
+  var simPool = slabs.map(function (_, i) { return i; });
+  var simPulls = [];
+  var simOpen = false;
+
+  function signedKr(v) {
+    var n = Math.round(v);
+    if (n > 0) return "+" + num(n) + " kr.";
+    if (n < 0) return "−" + num(Math.abs(n)) + " kr.";
+    return "0 kr.";
+  }
+  function drawOne() {
+    if (!simPool.length) return null;
+    var k = Math.floor(Math.random() * simPool.length);
+    var idx = simPool[k];
+    simPool.splice(k, 1);
+    simPulls.push(idx);
+    return idx;
+  }
+  function salesLinks(slab) {
+    var c = cards[slab.card];
+    var sales = salesFor(slab);
+    if (!sales.length) {
+      return '<a href="' + esc(expand(c.source)) + '" target="_blank" rel="noreferrer">Se priskilden</a>';
+    }
+    var latest = sales[0];
+    var label = (c.sourceLinks || latest[3].indexOf("http") === 0) ? "Seneste salg" : "Seneste salg";
+    return '<a href="' + esc(expand(latest[3])) + '" target="_blank" rel="noreferrer">' + label + " " + fullDate(latest[0]) + ": " + usd(latest[1]) + "</a>";
+  }
+  function renderSim() {
+    var left = simPool.length;
+    document.getElementById("sim-left").textContent = left + (left === 1 ? " slab tilbage" : " slabs tilbage");
+    var buy = document.getElementById("sim-buy");
+    var buy10 = document.getElementById("sim-buy10");
+    buy.disabled = left === 0;
+    buy10.disabled = left === 0;
+    buy.textContent = simPulls.length ? "Køb en til (750 kr.)" : "Køb en slab (750 kr.)";
+    var reveal = document.getElementById("sim-reveal");
+    if (!simPulls.length) {
+      reveal.innerHTML = '<p class="sim-empty">Tryk på “Køb en slab” og se, hvad du trækker.</p>';
+    } else {
+      var idx = simPulls[simPulls.length - 1];
+      var slab = slabs[idx];
+      var c = cards[slab.card];
+      var diff = slab.dkk - PRICE;
+      var cls = diff > 0 ? "win" : diff < 0 ? "lose" : "even";
+      reveal.innerHTML =
+        '<div class="sim-card sim-flip">' +
+          '<img src="' + imgFor(slab) + '" alt="' + esc(c.name) + '" width="220">' +
+          '<div class="sim-info">' +
+            '<div class="sim-name">' + esc(c.name) + (slab.grade === 8 ? ' <span class="rp-badge">PSA 8</span>' : "") + '</div>' +
+            '<div class="sim-meta">' + esc(c.set) + " · " + esc(c.code) + " · PSA " + slab.grade + "</div>" +
+            '<div class="sim-value">' + kr(slab.dkk) + "</div>" +
+            '<div class="sim-diff ' + cls + '">' + signedKr(diff) + "</div>" +
+            '<div class="sim-links">' + certHtml(slab) + " · " + salesLinks(slab) +
+              ' · <button type="button" class="sim-details" data-idx="' + idx + '">Se detaljer</button></div>' +
+          "</div>" +
+        "</div>";
+    }
+    var hist = document.getElementById("sim-history");
+    hist.innerHTML = simPulls.map(function (idx, n) {
+      var slab = slabs[idx];
+      var c = cards[slab.card];
+      var diff = slab.dkk - PRICE;
+      return '<button type="button" class="sim-thumb" data-idx="' + idx + '" title="' + esc(c.name + " · " + kr(slab.dkk)) + '">' +
+        '<img src="' + imgFor(slab) + '" alt="' + esc(c.name) + '" loading="lazy" width="54">' +
+        '<span class="' + (diff >= 0 ? "win" : "lose") + '">' + signedKr(diff) + "</span></button>";
+    }).join("");
+    var spent = simPulls.length * PRICE;
+    var value = simPulls.reduce(function (a, idx) { return a + slabs[idx].dkk; }, 0);
+    var profit = value - spent;
+    var pcls = profit > 0 ? "win" : profit < 0 ? "lose" : "even";
+    document.getElementById("sim-tally").innerHTML =
+      '<div><span>Købt</span><strong>' + simPulls.length + "</strong></div>" +
+      '<div><span>Betalt</span><strong>' + kr(spent) + "</strong></div>" +
+      '<div><span>Værdi</span><strong>' + kr(value) + "</strong></div>" +
+      '<div class="sim-profit ' + pcls + '"><span>Din profit</span><strong>' + signedKr(profit) + "</strong></div>";
+  }
+  function openSim() {
+    var modal = document.getElementById("sim-modal");
+    modal.hidden = false;
+    simOpen = true;
+    document.body.classList.add("sim-lock");
+    renderSim();
+    document.getElementById("sim-buy").focus();
+  }
+  function closeSim() {
+    document.getElementById("sim-modal").hidden = true;
+    simOpen = false;
+    document.body.classList.remove("sim-lock");
+    document.getElementById("sim-open").focus();
+  }
+  function buyN(n) {
+    var last = null;
+    for (var i = 0; i < n; i++) {
+      var got = drawOne();
+      if (got === null) break;
+      last = got;
+    }
+    renderSim();
+    var hist = document.getElementById("sim-history");
+    hist.scrollLeft = hist.scrollWidth;
+  }
+  document.getElementById("sim-open").addEventListener("click", openSim);
+  document.getElementById("sim-close").addEventListener("click", closeSim);
+  document.getElementById("sim-backdrop").addEventListener("click", closeSim);
+  document.getElementById("sim-buy").addEventListener("click", function () { buyN(1); });
+  document.getElementById("sim-buy10").addEventListener("click", function () { buyN(10); });
+  document.getElementById("sim-reset").addEventListener("click", function () {
+    simPool = slabs.map(function (_, i) { return i; });
+    simPulls = [];
+    renderSim();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && simOpen) closeSim();
+  });
+  document.getElementById("sim-modal").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-idx]");
+    if (!btn) return;
+    var idx = Number(btn.getAttribute("data-idx"));
+    closeSim();
+    choose(idx, true);
+  });
+  renderSim();
+
   renderStats();
   renderOdds();
   drawHist();
