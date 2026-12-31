@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>RipNPlay BlindSlabs: Kan det betale sig?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div lang="da" class="rp-root">
+    <div class="rp-wrap">
+      <header>
+        <div class="rp-kicker">Danish Card Tour · Vejle · 9.–10. januar</div>
+        <h1>RipNPlay BlindSlabs: Kan det betale sig?</h1>
+        <p class="rp-lead">Hver prik er én slab i puljen. Hold musen over en prik, eller tryk på den, for at se kortet og de seneste salg. Den røde linje er prisen på 750 kr.</p>
+      </header>
+
+      <section class="rp-plot" aria-label="Spredningsdiagram over alle 600 slabs">
+        <div class="rp-legend" id="legend"></div>
+        <svg id="plot" viewBox="0 0 1000 640" width="100%" role="img" aria-label="Jittered scatter plot med én prik pr. slab og en logaritmisk prisakse"></svg>
+        <div class="rp-note">Vandret placering er tilfældig inden for hver gruppe, så ens kort ligger som separate prikker. Prisaksen er logaritmisk.</div>
+      </section>
+
+      <section class="rp-panel" id="detalje"></section>
+
+      <section class="rp-section">
+        <h2>Alle 600 slabs</h2>
+        <p>Én række pr. slab, i samme rækkefølge som i videoen. Søg, og sortér efter pris, navn eller sæt. Tryk på en række for at åbne detaljerne ovenfor.</p>
+        <div class="rp-controls">
+          <input id="q" aria-label="Søg i slabs" type="search" placeholder="Søg, fx Pikachu eller Evolving Skies">
+          <button type="button" data-sort="order">Rækkefølge</button>
+          <button type="button" data-sort="price">Pris</button>
+          <button type="button" data-sort="name">Navn</button>
+          <button type="button" data-sort="set">Sæt</button>
+        </div>
+        <div class="rp-count" id="count"></div>
+        <div class="rp-list" id="list"></div>
+        <p id="empty" hidden>Ingen slabs matcher søgningen.</p>
+        <div class="rp-pager">
+          <button type="button" id="prev">Forrige</button>
+          <button type="button" id="next">Næste</button>
+        </div>
+      </section>
+
+      <section class="rp-section">
+        <h2>Statistik</h2>
+        <div class="rp-stats" id="stats"></div>
+      </section>
+
+      <section class="rp-section">
+        <h2>Hvor følsomt er resultatet?</h2>
+        <p>Gennemsnitsværdi pr. slab. Den røde linje er købsprisen på 750 kr.</p>
+        <div class="rp-sens" id="sens"></div>
+      </section>
+
+      <section class="rp-section rp-note8">
+        <h2>Én Treecko er kun PSA 8</h2>
+        <p id="treecko"></p>
+      </section>
+
+      <footer class="rp-section">
+        <h2>Metode og kilder</h2>
+        <p>Alle 600 slabs blev aflæst fra <a href="https://www.facebook.com/share/v/1A1TtgdgGz/">den oprindelige video på Facebook</a>. Beregningen antager, at hver slab har samme chance for at blive trukket. ROI er (gennemsnitlig værdi − 750 kr.) / 750 kr. Nettotallet trækker ca. 13 % i salgsgebyr fra, men ikke fragt.</p>
+        <p>Kilder: solgte PSA 10-kort fra PriceCharting via GradeValue, samt PokeInvest og Courtyard for de kinesiske kort. Hvert kort er prissat på det sprog, der står på labelen. Prisen er medianen af PSA 10-salg i november og december 2026, når der er mindst tre salg. Ellers bruges de seneste salg eller PriceChartings PSA 10-guide. Billederne er udsnit af slabsene i videoen.</p>
+        <p>Valutakurs: 1 USD = 7,0546 DKK (ECB, 30. december 2026).</p>
+        <p>Tallene er markedsværdier og ikke nødvendigvis det, du får ved et hurtigt salg. Puljen kan ændre sig før eventet.</p>
+        <p><strong>Ikke finansiel rådgivning.</strong></p>
+      </footer>
+    </div>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
