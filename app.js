@@ -653,7 +653,6 @@
   renderSim();
 
   renderStats();
-  renderOdds();
   drawHist();
   drawPlot();
   renderDetail();
