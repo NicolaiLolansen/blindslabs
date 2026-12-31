@@ -1,21 +1,40 @@
 (function () {
   "use strict";
   var DATA = window.BLINDSLABS;
+  var UNC = window.UNCERTAINTY;
   var FX = 7.0546;
   var PRICE = 750;
 
   var cards = DATA.cards.map(function (r, i) {
+    var b = UNC.bands[i];
     return {
       id: i, name: r[0], set: r[1], code: r[2], lang: r[3], count: r[4],
       usd: r[5], dkk: r[6], kind: r[7], source: r[8],
       sales: r[14], variant: r[15], sourceLinks: r[16] === 1,
-      img: "img/" + String(i).padStart(3, "0") + ".jpg"
+      img: "img/" + String(i).padStart(3, "0") + ".jpg",
+      band: b
     };
   });
   var slabs = DATA.slabs.map(function (r, i) {
     return { crop: r[0], card: r[1], grade: r[2], dkk: r[3], usd: r[4], order: i + 1 };
   });
 
+  function imgFor(slab) {
+    return "img/slab_" + slab.crop + ".jpg";
+  }
+  function certOf(slab) {
+    var c = window.CERTS[String(slab.crop)];
+    return c ? c : "";
+  }
+  function certHtml(slab) {
+    var c = certOf(slab);
+    if (!c) return "cert ulæselig";
+    return '<a href="https://www.psacard.com/cert/' + esc(c) + '" target="_blank" rel="noreferrer">PSA cert check ' + esc(c) + '</a>';
+  }
+  function bandFor(slab) {
+    if (slab.grade === 8) return UNC.psa8band;
+    return cards[slab.card].band;
+  }
   function expand(u) {
     if (u.indexOf("http") === 0) return u;
     if (u.indexOf("e") === 0) return "https://www.ebay.com/itm/" + u.slice(1);
@@ -47,6 +66,8 @@
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
     });
   }
+  function rangeKr(a, b) { return kr(a) + "–" + kr(b); }
+  function rangePct(a, b) { return pct(a) + " til " + pct(b); }
 
   var values = slabs.map(function (s) { return s.dkk; }).sort(function (a, b) { return b - a; });
   var total = sum(values);
@@ -82,7 +103,7 @@
   var VW = 1000, VH = 640, ML = 72, MR = 18, MT = 28, MB = 62;
   var LOG_MIN = Math.log10(140), LOG_MAX = Math.log10(32000);
   function yOf(v) {
-    var t = (Math.log10(v) - LOG_MIN) / (LOG_MAX - LOG_MIN);
+    var t = (Math.log10(Math.max(v, 140)) - LOG_MIN) / (LOG_MAX - LOG_MIN);
     return MT + (1 - t) * (VH - MT - MB);
   }
   function xOf(group, crop) {
@@ -112,18 +133,26 @@
 
   function shownIndex() { return hover !== null ? hover : selected; }
 
+  function bandText(slab) {
+    var b = bandFor(slab);
+    return kr(b.lo * FX) + "–" + kr(b.hi * FX);
+  }
+
   function detailHtml(slab) {
     var c = cards[slab.card];
     var sales = salesFor(slab);
     var grade = slab.grade;
+    var b = bandFor(slab);
     var html = '<div class="rp-detail">';
-    html += '<img src="' + c.img + '" alt="' + esc(c.name + " " + c.code) + '" width="168">';
+    html += '<img src="' + imgFor(slab) + '" alt="' + esc(c.name + " " + c.code + (grade === 8 ? " PSA 8" : "")) + '" width="168">';
     html += '<div style="min-width:0;flex:1">';
     html += '<div style="font-size:13px;color:#5c5c5c">Slab ' + slab.order + ' i videoen · label #' + slab.crop + '</div>';
-    html += '<h3 style="margin:4px 0 6px;font-size:24px;line-height:1.15">' + esc(c.name) + '</h3>';
+    html += '<h3 style="margin:4px 0 6px;font-size:24px;line-height:1.15">' + esc(c.name) + (grade === 8 ? ' <span class="rp-badge">PSA 8</span>' : '') + '</h3>';
     html += '<div style="font-size:14px;line-height:1.45">' + esc(c.set) + ' · ' + esc(c.code) + ' · ' + esc(c.lang) + (c.variant ? ' · ' + esc(c.variant) : '') + '</div>';
     html += '<div style="font-size:14px;margin-top:4px">PSA ' + grade + ' · ' + c.count + ' stk. i puljen · værdi ' + kr(slab.dkk) + ' (' + usd(slab.usd) + ')</div>';
-    if (grade === 8) html += '<div style="margin-top:6px;font-size:14px;font-weight:700">Denne slab er mærket NM-MT 8, ikke GEM MT 10.</div>';
+    html += '<div style="font-size:14px;margin-top:4px">Certifikat: ' + (certOf(slab) ? esc(certOf(slab)) + ' · ' : '') + certHtml(slab) + '</div>';
+    html += '<div style="font-size:14px;margin-top:4px">Prisbånd: ' + bandText(slab) + ' (' + usd(b.lo) + '–' + usd(b.hi) + ')' + (b.band === "minmax" ? ", laveste til højeste af de viste salg" : ", p10–p90 ud fra standardspredningen") + '</div>';
+    if (grade === 8) html += '<div style="margin-top:6px;font-size:14px;font-weight:700">Denne slab er mærket NM-MT 8, ikke GEM MT 10. Billedet er slab #540 selv.</div>';
     html += '<div style="margin-top:12px;font-weight:700;font-size:14px">' + (sales.length > 0 ? (grade === 8 ? "Seneste PSA 8-salg" : "Seneste PSA 10-salg") : "Ingen PSA 10-salg i stikprøven") + '</div>';
     if (sales.length > 0) {
       html += '<div style="overflow-x:auto;margin-top:6px"><table><thead><tr><th>Dato</th><th style="text-align:right">USD</th><th style="text-align:right">DKK</th><th>Sted</th><th>Link</th></tr></thead><tbody>';
@@ -147,7 +176,7 @@
 
   function renderDetail() {
     document.getElementById("detalje").innerHTML = detailHtml(slabs[shownIndex()]);
-    var circles = document.querySelectorAll("#plot circle");
+    var circles = document.querySelectorAll("#plot circle.dot");
     circles.forEach(function (el, i) {
       var p = points[i];
       var active = i === shownIndex();
@@ -157,6 +186,7 @@
       el.setAttribute("stroke", active ? "#111" : "#fff");
       el.setAttribute("stroke-width", active ? 2 : 0.6);
     });
+    drawWhisker();
   }
 
   function choose(i, scroll) {
@@ -164,6 +194,33 @@
     hover = null;
     renderDetail();
     if (scroll) document.getElementById("detalje").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function drawWhisker() {
+    var svg = document.getElementById("plot");
+    var old = svg.querySelector("#whisker");
+    if (old) old.remove();
+    var p = points[shownIndex()];
+    var b = bandFor(p.slab);
+    var ns = "http://www.w3.org/2000/svg";
+    var g = document.createElementNS(ns, "g");
+    g.setAttribute("id", "whisker");
+    var y1 = yOf(b.hi * FX);
+    var y2 = yOf(b.lo * FX);
+    function line(x1, yA, x2, yB) {
+      var n = document.createElementNS(ns, "line");
+      n.setAttribute("x1", x1); n.setAttribute("x2", x2);
+      n.setAttribute("y1", yA); n.setAttribute("y2", yB);
+      n.setAttribute("stroke", "#111");
+      n.setAttribute("stroke-width", "1.6");
+      g.appendChild(n);
+    }
+    line(p.x, y1, p.x, y2);
+    line(p.x - 6, y1, p.x + 6, y1);
+    line(p.x - 6, y2, p.x + 6, y2);
+    svg.appendChild(g);
+    var dot = svg.querySelectorAll("circle.dot")[shownIndex()];
+    if (dot) svg.appendChild(dot);
   }
 
   function drawPlot() {
@@ -207,10 +264,11 @@
         fill: is8 ? "#1d4ed8" : over ? "#1f7a4d" : "#c4562a",
         "fill-opacity": 0.78,
         stroke: "#fff",
-        "stroke-width": 0.6
+        "stroke-width": 0.6,
+        "class": "dot"
       });
       var title = document.createElementNS(ns, "title");
-      title.textContent = cards[p.slab.card].name + " · " + kr(p.slab.dkk);
+      title.textContent = cards[p.slab.card].name + " · " + kr(p.slab.dkk) + (is8 ? " · PSA 8" : "");
       c.appendChild(title);
       c.addEventListener("pointerenter", function (e) {
         if (e.pointerType === "mouse") { hover = i; renderDetail(); }
@@ -232,7 +290,7 @@
     var terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var list = slabs.filter(function (s) {
       var c = cards[s.card];
-      var hay = [c.name, c.set, c.code, c.lang, c.variant, "slab " + s.order, s.grade === 8 ? "psa 8" : "psa 10"].join(" ").toLowerCase();
+      var hay = [c.name, c.set, c.code, c.lang, c.variant, "slab " + s.order, "label " + s.crop, s.grade === 8 ? "psa 8" : "psa 10"].join(" ").toLowerCase();
       return terms.every(function (t) { return hay.indexOf(t) !== -1; });
     });
     return list.slice().sort(function (a, b) {
@@ -244,6 +302,14 @@
       if (cmp === 0) cmp = a.order - b.order;
       return desc ? -cmp : cmp;
     });
+  }
+
+  function saleHtml(s) {
+    var c = cards[s.card];
+    var sales = salesFor(s);
+    var latest = sales[0];
+    if (latest) return '<a href="' + esc(expand(latest[3])) + '" target="_blank" rel="noreferrer">Seneste salg ' + fullDate(latest[0]) + ': ' + usd(latest[1]) + '</a>';
+    return '<a href="' + esc(expand(c.source)) + '" target="_blank" rel="noreferrer">Guidepris, se kilden</a>';
   }
 
   function renderList() {
@@ -258,18 +324,22 @@
     slice.forEach(function (s) {
       var c = cards[s.card];
       var idx = slabs.indexOf(s);
-      var sales = salesFor(s);
-      var latest = sales[0];
+      var gradeLabel = s.grade === 8 ? "PSA 8" : "PSA 10";
       html += '<div class="rp-row">';
       html += '<button type="button" class="rp-rowbtn" data-idx="' + idx + '">';
-      html += '<img src="' + c.img + '" alt="' + esc(c.name + " " + c.code) + '" loading="lazy" width="46">';
-      html += '<span class="rp-rowmain"><strong>' + s.order + '. ' + esc(c.name) + '</strong><span>' + esc(c.set) + ' · ' + esc(c.code) + ' · ' + esc(c.lang) + (s.grade === 8 ? " · PSA 8" : "") + '</span></span>';
+      html += '<img src="' + imgFor(s) + '" alt="' + esc(c.name + " " + c.code) + '" loading="lazy" width="46">';
+      html += '<span class="rp-rowmain"><strong>' + s.order + '. ' + esc(c.name) + (s.grade === 8 ? ' <span class="rp-badge">PSA 8</span>' : '') + '</strong><span>' + esc(c.set) + ' · ' + esc(c.code) + ' · ' + esc(c.lang) + (s.grade === 8 ? " · PSA 8" : "") + ' · ' + bandText(s) + '</span></span>';
+      html += '<span class="rp-col">' + esc(c.set) + ' · ' + esc(c.code) + '</span>';
+      html += '<span class="rp-col">' + esc(c.lang) + '</span>';
+      html += '<span class="rp-col">' + gradeLabel + '</span>';
+      html += '<span class="rp-col">' + c.count + '</span>';
       html += '<span class="rp-rowprice"><strong>' + kr(s.dkk) + '</strong><span>' + usd(s.usd) + '</span></span>';
+      html += '<span class="rp-col">' + bandText(s) + '</span>';
+      html += '<span class="rp-col rp-sale">' + saleHtml(s) + '</span>';
+      html += '<span class="rp-col rp-cert">' + certHtml(s) + '</span>';
       html += '</button>';
-      html += '<div class="rp-rowlinks">';
-      if (latest) html += '<a href="' + esc(expand(latest[3])) + '" target="_blank" rel="noreferrer">Seneste salg ' + fullDate(latest[0]) + ': ' + usd(latest[1]) + '</a>';
-      else html += '<a href="' + esc(expand(c.source)) + '" target="_blank" rel="noreferrer">Guidepris, se kilden</a>';
-      html += '</div></div>';
+      html += '<div class="rp-rowlinks">' + saleHtml(s) + ' · ' + certHtml(s) + '</div>';
+      html += '</div>';
     });
     document.getElementById("list").innerHTML = html;
     document.getElementById("prev").disabled = safePage === 0;
@@ -283,13 +353,17 @@
   }
 
   function renderStats() {
+    var ev95 = UNC.ev.p95, ev80 = UNC.ev.p80;
+    var sh95 = UNC.share.p95, sh80 = UNC.share.p80;
+    document.getElementById("headline").textContent =
+      "Forventet værdi " + kr(mean) + " (95 %-interval " + rangeKr(ev95[0], ev95[1]) + ").";
     var rows = [
       ["Pris pr. BlindSlab", kr(PRICE), "Én tilfældig slab"],
-      ["Forventet værdi", kr(mean), "Gennemsnit af alle 600 slabs"],
-      ["ROI før gebyrer", pct(roi(mean)), num(mean - PRICE) + " kr. over prisen"],
-      ["ROI efter salgsgebyr", pct(roi(net)), kr(net) + " efter ca. 13 %"],
+      ["Forventet værdi", kr(mean), "95 %-interval " + rangeKr(ev95[0], ev95[1]) + " · 80 %-interval " + rangeKr(ev80[0], ev80[1])],
+      ["ROI før gebyrer", pct(roi(mean)), "95 %-interval " + rangePct(roi(ev95[0]), roi(ev95[1])) + " · 80 %-interval " + rangePct(roi(ev80[0]), roi(ev80[1]))],
+      ["ROI efter salgsgebyr", pct(roi(net)), kr(net) + " efter ca. 13 % · 95 %-interval " + rangePct(roi(ev95[0] * 0.87), roi(ev95[1] * 0.87)) + " · 80 %-interval " + rangePct(roi(ev80[0] * 0.87), roi(ev80[1] * 0.87))],
       ["Medianværdi", kr(median), "Halvdelen er mindre værd"],
-      ["Over 750 kr.", num(above / slabs.length * 100) + " %", above + " af 600 slabs"],
+      ["Over 750 kr.", num(above / slabs.length * 100) + " %", above + " af 600 slabs · 95 %-interval " + num(sh95[0] * 100, 1) + "–" + num(sh95[1] * 100, 1) + " % · 80 %-interval " + num(sh80[0] * 100, 1) + "–" + num(sh80[1] * 100, 1) + " %"],
       ["Puljen", "600 slabs", cards.length + " forskellige kort"],
       ["Samlet værdi", kr(total), "Markedsværdi af hele puljen"]
     ];
@@ -299,7 +373,72 @@
     document.getElementById("sens").innerHTML = scenarios.map(function (s) {
       return '<div class="rp-sensrow"><div><strong>' + s.label + '</strong><div class="rp-muted">' + s.detail + '</div></div><div class="rp-track"><div class="rp-fill" style="width:' + (s.value / 1000 * 100) + '%;background:' + (s.value >= PRICE ? "#1f7a4d" : "#c4562a") + '"></div><div class="rp-refline"></div></div><div class="rp-sensval"><strong>' + kr(s.value) + '</strong><div class="rp-muted">ROI ' + pct(roi(s.value)) + '</div></div></div>';
     }).join("");
-    document.getElementById("treecko").textContent = "Puljen markedsføres som garanteret PSA 10, men Treecko MEP #055 på label #540 er mærket NM-MT 8. Den er værdisat til $46 (325 kr.) ud fra et PSA 8-salg den 11. oktober 2026. Samme kort som PSA 10 står til " + usd(cards[84].usd) + ".";
+    document.getElementById("treecko").textContent = "Puljen markedsføres som garanteret PSA 10, men Treecko MEP #055 på label #540 er mærket NM-MT 8. Den er værdisat til $46 (325 kr.) ud fra et PSA 8-salg den 11. oktober 2026. Samme kort som PSA 10 står til " + usd(cards[84].usd) + ". De øvrige 59 Treecko MEP #055 er PSA 10.";
+    var sig = num(UNC.defaultSigma, 2);
+    document.getElementById("method-unc").textContent =
+      "Usikkerhed: For hvert kort bruges spredningen i log-priserne på de viste salg, når der er mindst tre salg. Kort med kun 1–2 salg, kort med kun en guidepris og den ene PSA 8-slab får en bredere standardsspredning på " + sig + " i log-pris, svarende til 90-percentilen blandt kort med mindst tre salg. I 10.000 simuleringer trækkes én pris pr. kort fra en lognormal fordeling omkring kortets pris, justeret så middelværdien bliver kortets pris. Alle eksemplarer af samme kort får samme træk. Derefter genberegnes gennemsnittet pr. slab. Intervaller er percentiler af disse simuleringer. Prisbåndet på et kort er laveste til højeste af de viste salg, når der er mindst to, ellers p10–p90 fra standardspredningen.";
+  }
+
+  function drawHist() {
+    var svg = document.getElementById("hist");
+    var ns = "http://www.w3.org/2000/svg";
+    var bins = UNC.hist;
+    var W = 720, H = 280, ML2 = 46, MR2 = 16, MT2 = 16, MB2 = 42;
+    var maxN = Math.max.apply(null, bins.map(function (b) { return b.n; }));
+    var x0 = bins[0].x0, x1 = bins[bins.length - 1].x1;
+    function X(v) { return ML2 + (v - x0) / (x1 - x0) * (W - ML2 - MR2); }
+    function Y(n) { return MT2 + (1 - n / maxN) * (H - MT2 - MB2); }
+    bins.forEach(function (b) {
+      var r = document.createElementNS(ns, "rect");
+      var x = X(b.x0) + 1;
+      var w = Math.max(1, X(b.x1) - X(b.x0) - 2);
+      r.setAttribute("x", x);
+      r.setAttribute("y", Y(b.n));
+      r.setAttribute("width", w);
+      r.setAttribute("height", Math.max(0, Y(0) - Y(b.n)));
+      r.setAttribute("fill", "#1f7a4d");
+      r.setAttribute("fill-opacity", "0.78");
+      svg.appendChild(r);
+    });
+    var axis = document.createElementNS(ns, "line");
+    axis.setAttribute("x1", ML2); axis.setAttribute("x2", W - MR2);
+    axis.setAttribute("y1", Y(0)); axis.setAttribute("y2", Y(0));
+    axis.setAttribute("stroke", "#ccc");
+    svg.appendChild(axis);
+    [650, 700, 750, 800, 850, 900, 950, 1000].forEach(function (t) {
+      if (t < x0 || t > x1) return;
+      var tx = document.createElementNS(ns, "text");
+      tx.setAttribute("x", X(t));
+      tx.setAttribute("y", H - 16);
+      tx.setAttribute("text-anchor", "middle");
+      tx.setAttribute("font-size", "12");
+      tx.setAttribute("fill", "#444");
+      tx.textContent = num(t);
+      svg.appendChild(tx);
+    });
+    var line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", X(PRICE)); line.setAttribute("x2", X(PRICE));
+    line.setAttribute("y1", MT2); line.setAttribute("y2", Y(0));
+    line.setAttribute("stroke", "#c0392b");
+    line.setAttribute("stroke-width", "2.5");
+    line.setAttribute("stroke-dasharray", "6 4");
+    svg.appendChild(line);
+    var lab = document.createElementNS(ns, "text");
+    lab.setAttribute("x", X(PRICE) + 6);
+    lab.setAttribute("y", MT2 + 14);
+    lab.setAttribute("font-size", "12");
+    lab.setAttribute("fill", "#c0392b");
+    lab.setAttribute("font-weight", "700");
+    lab.textContent = "750 kr.";
+    svg.appendChild(lab);
+    var cap = document.createElementNS(ns, "text");
+    cap.setAttribute("x", (ML2 + W - MR2) / 2);
+    cap.setAttribute("y", H - 2);
+    cap.setAttribute("text-anchor", "middle");
+    cap.setAttribute("font-size", "12");
+    cap.setAttribute("fill", "#444");
+    cap.textContent = "Simuleret gennemsnit pr. slab, kr.";
+    svg.appendChild(cap);
   }
 
   document.getElementById("q").addEventListener("input", function (e) {
@@ -319,13 +458,15 @@
   document.getElementById("prev").addEventListener("click", function () { page = Math.max(0, page - 1); renderList(); });
   document.getElementById("next").addEventListener("click", function () { page = page + 1; renderList(); });
   document.getElementById("list").addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
     var btn = e.target.closest(".rp-rowbtn");
     if (!btn) return;
     choose(Number(btn.getAttribute("data-idx")), true);
   });
 
+  renderStats();
+  drawHist();
   drawPlot();
   renderDetail();
   renderList();
-  renderStats();
 })();
