@@ -84,3 +84,35 @@ body{margin:0}
 .rp-rowlinks{display:none}
 .rp-sale a{font-size:13px}
 }
+.rp-odds{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.rp-tier{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:16px}
+.rp-tier h3{font-size:22px;margin:0 0 6px}
+.rp-tier p{margin:0 0 10px;line-height:1.4}
+.rp-oddline{display:grid;grid-template-columns:72px minmax(0,1fr) 210px;gap:10px;align-items:center;margin:8px 0}
+.rp-oddbar{height:18px;background:#ece8e1;border-radius:99px;overflow:hidden}
+.rp-oddfill{height:100%;background:#1f7a4d;border-radius:99px}
+.rp-oddval{display:flex;flex-direction:column;line-height:1.25}
+.rp-oddval strong{font-size:20px}
+.rp-wafflewrap{margin-top:16px;background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:16px}
+.rp-waffle{display:grid;grid-template-columns:repeat(30, minmax(0, 1fr));gap:3px;margin:10px 0}
+.rp-waffle i{display:block;aspect-ratio:1;border-radius:50%;background:#d9d4cc}
+.rp-waffle i.w1{background:#1f7a4d}
+.rp-waffle i.w2{background:#1d4ed8}
+.rp-waffle i.w3{background:#7c3aed}
+.rp-waffle i.w4{background:#c58b12}
+#typical{margin-top:14px}
+.rp-common,.rp-tops{margin:6px 0 0;padding-left:18px;line-height:1.5}
+.rp-more{background:#fff;border:1px solid #e2e2e2;border-radius:12px;padding:14px 16px}
+.rp-more summary{cursor:pointer;font-weight:700;font-size:18px}
+.rp-badge{color:#fff !important}
+@media(max-width:760px){
+.rp-oddline{grid-template-columns:58px minmax(0,1fr)}
+.rp-oddval{grid-column:2}
+.rp-waffle{grid-template-columns:repeat(20, minmax(0, 1fr));gap:2px}
+}
+@media(min-width:1200px){
+.rp-odds{grid-template-columns:1fr 1fr}
+}
+.rp-waffle{max-width:760px}
+.rp-odds .rp-tier:last-child{grid-column:1 / -1}
+#roi-note{margin-top:10px;font-size:14px}

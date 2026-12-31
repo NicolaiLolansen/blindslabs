@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>RipNPlay BlindSlabs: Kan det betale sig?</title>
+  <title>RipNPlay BlindSlabs: Hvad er dine chancer?</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,48 +12,50 @@
     <div class="rp-wrap">
       <header>
         <div class="rp-kicker">Danish Card Tour · Vejle · 9.–10. januar</div>
-        <h1>RipNPlay BlindSlabs: Kan det betale sig?</h1>
-        <p class="rp-lead">Statistikken står først, med et usikkerhedsbånd ud fra de seneste salg. Derefter kommer spredningsdiagrammet og listen over alle 600 slabs.</p>
+        <h1>RipNPlay BlindSlabs: Hvad er dine chancer?</h1>
+        <p class="rp-lead">Du betaler 750 kr. og får én tilfældig slab fra en pulje på 600. Her kan du se, hvor tit man får en slab, der er pengene værd.</p>
       </header>
 
-      <section class="rp-section rp-dash" id="statistik">
-        <h2>Statistik</h2>
-        <p class="rp-leadin" id="headline"></p>
-        <div class="rp-stats" id="stats"></div>
-        <div class="rp-dashgrid">
-          <div class="rp-card">
-            <h3>Fordeling af den forventede værdi</h3>
-            <p class="rp-muted">10.000 simuleringer af gennemsnitsværdien pr. slab. Den røde linje er købsprisen på 750 kr.</p>
-            <svg id="hist" viewBox="0 0 720 280" width="100%" role="img" aria-label="Histogram over simuleret forventet værdi"></svg>
-          </div>
-          <div class="rp-card">
-            <h3>Hvor følsomt er resultatet?</h3>
-            <p class="rp-muted">Gennemsnitsværdi pr. slab. Den røde linje er købsprisen på 750 kr.</p>
-            <div class="rp-sens" id="sens"></div>
-          </div>
+      <section class="rp-section rp-dash" id="chancer">
+        <h2>Hvad er dine chancer?</h2>
+        <p>Tallene gælder den pulje, der blev vist i videoen. Priserne svinger fra salg til salg, så hver chance har et interval.</p>
+        <div class="rp-odds" id="odds"></div>
+        <div class="rp-wafflewrap">
+          <h3>Alle 600 slabs</h3>
+          <p class="rp-muted">Hver prik er én slab. De farvede prikker er dem, der er mindst 750 kr. værd.</p>
+          <div class="rp-waffle" id="waffle" aria-label="600 prikker, én for hver slab"></div>
+          <div class="rp-legend" id="waffle-legend"></div>
         </div>
-        <div class="rp-note8" id="treecko-wrap">
-          <h3>Én Treecko er kun PSA 8</h3>
+        <div class="rp-card" id="typical"></div>
+        <div class="rp-note8">
+          <h3>Én Treecko er PSA 8</h3>
           <p id="treecko"></p>
         </div>
       </section>
 
+      <section class="rp-section" id="gennemsnit">
+        <h2>Hvad er en slab værd i gennemsnit?</h2>
+        <p>Hvis man købte hele puljen og delte værdien ud, ville hver slab være omkring 768 kr. værd. Det er lidt over de 750 kr., man betaler. De fleste enkelte slabs er dog mindre værd end 750 kr.</p>
+        <div class="rp-stats" id="stats"></div>
+        <p class="rp-muted" id="roi-note"></p>
+      </section>
+
       <section class="rp-section">
-        <h2>Spredning af alle 600 slabs</h2>
-        <p>Hver prik er én slab i puljen. Hold musen over en prik, eller tryk på den, for at se kortet og de seneste salg. Den røde linje er prisen på 750 kr. Den valgte prik viser et lodret prisbånd.</p>
+        <h2>Se alle slabs efter pris</h2>
+        <p>Hold musen over en prik for at se slabben og de seneste salg. På mobilen kan du trykke på prikken. Den røde linje er prisen på 750 kr.</p>
         <div class="rp-stage">
-          <div class="rp-plot" aria-label="Spredningsdiagram over alle 600 slabs">
+          <div class="rp-plot" aria-label="Diagram over alle 600 slabs">
             <div class="rp-legend" id="legend"></div>
-            <svg id="plot" viewBox="0 0 1000 640" width="100%" role="img" aria-label="Jittered scatter plot med én prik pr. slab og en logaritmisk prisakse"></svg>
-            <div class="rp-note">Vandret placering er tilfældig inden for hver gruppe, så ens kort ligger som separate prikker. Prisaksen er logaritmisk. Prisbåndet er laveste til højeste af de seneste salg, eller p10–p90 når der ikke er mindst to salg.</div>
+            <svg id="plot" viewBox="0 0 1000 640" width="100%" role="img" aria-label="Diagram med én prik pr. slab og prisen i kroner"></svg>
+            <div class="rp-note">Slabs med samme pris ligger ved siden af hinanden, så du kan se dem hver for sig.</div>
           </div>
           <section class="rp-panel" id="detalje"></section>
         </div>
       </section>
 
       <section class="rp-section">
-        <h2>Alle 600 slabs</h2>
-        <p>Én række pr. slab, i samme rækkefølge som i videoen. Søg, og sortér efter pris, navn eller sæt. Tryk på en række for at åbne detaljerne.</p>
+        <h2>Find en slab</h2>
+        <p>Søg efter et kort eller et sæt. Tryk på en række for at se slabben og de seneste salg.</p>
         <div class="rp-controls">
           <input id="q" aria-label="Søg i slabs" type="search" placeholder="Søg, fx Pikachu eller Evolving Skies">
           <button type="button" data-sort="order">Rækkefølge</button>
@@ -63,7 +65,7 @@
         </div>
         <div class="rp-count" id="count"></div>
         <div class="rp-listhead" aria-hidden="true">
-          <span></span><span>Kort</span><span>Sæt</span><span>Sprog</span><span>Grad</span><span>Antal</span><span>Værdi</span><span>Bånd</span><span>Seneste salg</span><span>Certifikat</span>
+          <span></span><span>Kort</span><span>Sæt</span><span>Sprog</span><span>Grad</span><span>Antal</span><span>Værdi</span><span>Prisinterval</span><span>Seneste salg</span><span>Certifikat</span>
         </div>
         <div class="rp-list" id="list"></div>
         <p id="empty" hidden>Ingen slabs matcher søgningen.</p>
@@ -73,13 +75,29 @@
         </div>
       </section>
 
+      <details class="rp-section rp-more">
+        <summary>Flere tal: hvordan gennemsnittet kan ændre sig</summary>
+        <div class="rp-dashgrid">
+          <div class="rp-card">
+            <h3>Hvor meget gennemsnittet kan svinge</h3>
+            <p class="rp-muted">Sådan fordeler gennemsnitsværdien sig, når de seneste salg svinger. Den røde linje er 750 kr.</p>
+            <svg id="hist" viewBox="0 0 720 280" width="100%" role="img" aria-label="Fordeling af den gennemsnitlige værdi"></svg>
+          </div>
+          <div class="rp-card">
+            <h3>Hvis de dyreste slabs ikke var med</h3>
+            <p class="rp-muted">Gennemsnitlig værdi pr. slab. Den røde linje er 750 kr.</p>
+            <div class="rp-sens" id="sens"></div>
+          </div>
+        </div>
+      </details>
+
       <footer class="rp-section">
-        <h2>Metode og kilder</h2>
-        <p>Alle 600 slabs blev aflæst fra <a href="https://www.facebook.com/share/v/1A1TtgdgGz/">den oprindelige video på Facebook</a>. Beregningen antager, at hver slab har samme chance for at blive trukket. ROI er (gennemsnitlig værdi − 750 kr.) / 750 kr. Nettotallet trækker ca. 13 % i salgsgebyr fra, men ikke fragt.</p>
-        <p>Kilder: solgte PSA 10-kort fra PriceCharting via GradeValue, samt PokeInvest og Courtyard for de kinesiske kort. Hvert kort er prissat på det sprog, der står på labelen. Prisen er medianen af PSA 10-salg i november og december 2026, når der er mindst tre salg. Ellers bruges de seneste salg eller PriceChartings PSA 10-guide. Billederne er udsnit af slabsene i videoen. Hver slab vises med sit eget udsnit fra videoen.</p>
+        <h2>Sådan er tallene lavet</h2>
+        <p>Alle 600 slabs blev aflæst fra <a href="https://www.facebook.com/share/v/1A1TtgdgGz/">videoen fra Danish Card Tour</a>. Hver slab har samme chance for at blive trukket. Hvis du køber to, er den anden trukket blandt de 599, der er tilbage.</p>
+        <p>Værdien af et kort er sat ud fra nylige salg af samme kort i PSA 10, på det sprog der står på labelen. Kilderne er PriceCharting via GradeValue, samt PokeInvest og Courtyard for de kinesiske kort. Når der er mindst tre salg i november og december 2026, bruges midten af de salg. Ellers bruges de seneste salg eller en guidepris.</p>
         <p id="method-unc"></p>
         <p>Valutakurs: 1 USD = 7,0546 DKK (ECB, 30. december 2026).</p>
-        <p>Tallene er markedsværdier og ikke nødvendigvis det, du får ved et hurtigt salg. Puljen kan ændre sig før eventet.</p>
+        <p>Priserne er det, kortene handles til, ikke nødvendigvis det, du får ved et hurtigt salg. Puljen kan være ændret før eventet.</p>
         <p><strong>Ikke finansiel rådgivning.</strong></p>
       </footer>
     </div>
@@ -87,6 +105,7 @@
   <script src="data.js"></script>
   <script src="certs.js"></script>
   <script src="uncertainty.js"></script>
+  <script src="odds.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

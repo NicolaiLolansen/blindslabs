@@ -151,7 +151,7 @@
     html += '<div style="font-size:14px;line-height:1.45">' + esc(c.set) + ' · ' + esc(c.code) + ' · ' + esc(c.lang) + (c.variant ? ' · ' + esc(c.variant) : '') + '</div>';
     html += '<div style="font-size:14px;margin-top:4px">PSA ' + grade + ' · ' + c.count + ' stk. i puljen · værdi ' + kr(slab.dkk) + ' (' + usd(slab.usd) + ')</div>';
     html += '<div style="font-size:14px;margin-top:4px">Certifikat: ' + (certOf(slab) ? esc(certOf(slab)) + ' · ' : '') + certHtml(slab) + '</div>';
-    html += '<div style="font-size:14px;margin-top:4px">Prisbånd: ' + bandText(slab) + ' (' + usd(b.lo) + '–' + usd(b.hi) + ')' + (b.band === "minmax" ? ", laveste til højeste af de viste salg" : ", p10–p90 ud fra standardspredningen") + '</div>';
+    html += '<div style="font-size:14px;margin-top:4px">Prisinterval: ' + bandText(slab) + ' (' + usd(b.lo) + '–' + usd(b.hi) + ')' + (b.band === "minmax" ? ", laveste til højeste af de viste salg" : ", et bredere interval, fordi der er få salg") + '</div>';
     if (grade === 8) html += '<div style="margin-top:6px;font-size:14px;font-weight:700">Denne slab er mærket NM-MT 8, ikke GEM MT 10. Billedet er slab #540 selv.</div>';
     html += '<div style="margin-top:12px;font-weight:700;font-size:14px">' + (sales.length > 0 ? (grade === 8 ? "Seneste PSA 8-salg" : "Seneste PSA 10-salg") : "Ingen PSA 10-salg i stikprøven") + '</div>';
     if (sales.length > 0) {
@@ -238,7 +238,7 @@
       svg.appendChild(tx);
     });
     var ylab = el("text", { x: 18, y: VH / 2, "text-anchor": "middle", "font-size": "13", fill: "#444", transform: "rotate(-90 18 " + VH / 2 + ")" });
-    ylab.textContent = "Pris i kr. (logaritmisk)";
+    ylab.textContent = "Værdi i kr.";
     svg.appendChild(ylab);
     GROUPS.forEach(function (g, i) {
       var plotW = VW - ML - MR;
@@ -355,28 +355,23 @@
   function renderStats() {
     var ev95 = UNC.ev.p95, ev80 = UNC.ev.p80;
     var sh95 = UNC.share.p95, sh80 = UNC.share.p80;
-    document.getElementById("headline").textContent =
-      "Forventet værdi " + kr(mean) + " (95 %-interval " + rangeKr(ev95[0], ev95[1]) + ").";
+
     var rows = [
-      ["Pris pr. BlindSlab", kr(PRICE), "Én tilfældig slab"],
-      ["Forventet værdi", kr(mean), "95 %-interval " + rangeKr(ev95[0], ev95[1]) + " · 80 %-interval " + rangeKr(ev80[0], ev80[1])],
-      ["ROI før gebyrer", pct(roi(mean)), "95 %-interval " + rangePct(roi(ev95[0]), roi(ev95[1])) + " · 80 %-interval " + rangePct(roi(ev80[0]), roi(ev80[1]))],
-      ["ROI efter salgsgebyr", pct(roi(net)), kr(net) + " efter ca. 13 % · 95 %-interval " + rangePct(roi(ev95[0] * 0.87), roi(ev95[1] * 0.87)) + " · 80 %-interval " + rangePct(roi(ev80[0] * 0.87), roi(ev80[1] * 0.87))],
-      ["Medianværdi", kr(median), "Halvdelen er mindre værd"],
-      ["Over 750 kr.", num(above / slabs.length * 100) + " %", above + " af 600 slabs · 95 %-interval " + num(sh95[0] * 100, 1) + "–" + num(sh95[1] * 100, 1) + " % · 80 %-interval " + num(sh80[0] * 100, 1) + "–" + num(sh80[1] * 100, 1) + " %"],
-      ["Puljen", "600 slabs", cards.length + " forskellige kort"],
-      ["Samlet værdi", kr(total), "Markedsværdi af hele puljen"]
+      ["Gennemsnit pr. slab", kr(mean), "95 %-interval " + rangeKr(ev95[0], ev95[1])],
+      ["Hvis du sælger igen", kr(net), "Efter ca. 13 % i salgsgebyr"],
+      ["Pris for én slab", kr(PRICE), "Det, du betaler ved standen"],
+      ["Typisk slab", kr(median), "Halvdelen af slabsene er mindre værd"]
     ];
+    document.getElementById("roi-note").textContent = "Afkast (ROI): " + pct(roi(mean)) + " før salgsgebyr og " + pct(roi(net)) + " efter. Det er gennemsnittet for hele puljen, ikke det, en enkelt køber typisk får.";
     document.getElementById("stats").innerHTML = rows.map(function (s) {
       return '<div class="rp-stat"><div class="rp-statlabel">' + s[0] + '</div><div class="rp-statvalue">' + s[1] + '</div><div class="rp-statdetail">' + s[2] + '</div></div>';
     }).join("");
     document.getElementById("sens").innerHTML = scenarios.map(function (s) {
       return '<div class="rp-sensrow"><div><strong>' + s.label + '</strong><div class="rp-muted">' + s.detail + '</div></div><div class="rp-track"><div class="rp-fill" style="width:' + (s.value / 1000 * 100) + '%;background:' + (s.value >= PRICE ? "#1f7a4d" : "#c4562a") + '"></div><div class="rp-refline"></div></div><div class="rp-sensval"><strong>' + kr(s.value) + '</strong><div class="rp-muted">ROI ' + pct(roi(s.value)) + '</div></div></div>';
     }).join("");
-    document.getElementById("treecko").textContent = "Puljen markedsføres som garanteret PSA 10, men Treecko MEP #055 på label #540 er mærket NM-MT 8. Den er værdisat til $46 (325 kr.) ud fra et PSA 8-salg den 11. oktober 2026. Samme kort som PSA 10 står til " + usd(cards[84].usd) + ". De øvrige 59 Treecko MEP #055 er PSA 10.";
+    document.getElementById("treecko").textContent = "Næsten alle slabs i puljen er PSA 10. Én Treecko, nummer 540 i videoen, er dog mærket PSA 8. Den er sat til 325 kr. De andre 59 Treecko er PSA 10 og sat til " + kr(cards[84].dkk) + ".";
     var sig = num(UNC.defaultSigma, 2);
-    document.getElementById("method-unc").textContent =
-      "Usikkerhed: For hvert kort bruges spredningen i log-priserne på de viste salg, når der er mindst tre salg. Kort med kun 1–2 salg, kort med kun en guidepris og den ene PSA 8-slab får en bredere standardsspredning på " + sig + " i log-pris, svarende til 90-percentilen blandt kort med mindst tre salg. I 10.000 simuleringer trækkes én pris pr. kort fra en lognormal fordeling omkring kortets pris, justeret så middelværdien bliver kortets pris. Alle eksemplarer af samme kort får samme træk. Derefter genberegnes gennemsnittet pr. slab. Intervaller er percentiler af disse simuleringer. Prisbåndet på et kort er laveste til højeste af de viste salg, når der er mindst to, ellers p10–p90 fra standardspredningen.";
+    document.getElementById("method-unc").textContent = "De seneste salg af samme kort ligger ikke helt ens. Derfor er chancerne og gennemsnittet vist med et interval. Når et kort har mindst tre salg, bruger vi, hvor meget de salg svinger. Når der kun er ét eller to salg, eller kun en guidepris, bruger vi et bredere interval. Vi har gentaget beregningen 4.000 gange med priser, der svinger inden for det interval, og set hvor chancerne og gennemsnittet lander. For to slabs er den anden trukket blandt de slabs, der er tilbage.";
   }
 
   function drawHist() {
@@ -464,7 +459,76 @@
     choose(Number(btn.getAttribute("data-idx")), true);
   });
 
+
+  function pct1(v) { return num(v * 100, 1) + " %"; }
+  function oneIn(v) {
+    if (v <= 0) return "";
+    var x = 1 / v;
+    var d = x >= 10 ? 0 : 1;
+    return "1 ud af " + num(x, d);
+  }
+  function oddsLine(label, p, ci) {
+    var html = '<div class="rp-oddline"><div class="rp-oddlabel">' + label + '</div>';
+    html += '<div class="rp-oddbar"><div class="rp-oddfill" style="width:' + Math.max(1.2, p * 100) + '%"></div></div>';
+    html += '<div class="rp-oddval"><strong>' + pct1(p) + '</strong><span>' + oneIn(p) + '</span>';
+    html += '<span class="rp-muted">Interval ' + pct1(ci[0]) + '–' + pct1(ci[1]) + '</span></div></div>';
+    return html;
+  }
+  function renderOdds() {
+    var O = window.ODDS;
+    var tiers = [
+      { title: "Får pengene hjem", text: "Én slab: værd mindst 750 kr. To slabs: tilsammen mindst 1.500 kr., og mindst én af dem er mindst 750 kr.", one: "one_home", two: "two_home", extra: "180 af 600 slabs er mindst 750 kr. værd." },
+      { title: "Dobbelt op", text: "Én slab: værd mindst 1.500 kr. To slabs: tilsammen mindst 3.000 kr.", one: "one_double", two: "two_double", extra: "21 slabs er mindst 1.500 kr. værd." },
+      { title: "Stort hit", text: "En slab, der er mindst 2.500 kr. værd. Ved to slabs: mindst én af dem er et stort hit.", one: "one_big", two: "two_big", extra: "10 slabs: Umbreon VMAX, Pikachu ex (Ascended Heroes), Mega Charizard X ex, Zekrom ex, Reshiram ex, Mew ex, Charizard, Victini, Mega Darkrai ex og Vanillite." },
+      { title: "Jackpot", text: "En slab, der er mindst 5.000 kr. værd. Ved to slabs: mindst én af dem er en jackpot.", one: "one_jack", two: "two_jack", extra: "5 slabs: Umbreon VMAX (23.601 kr.), Pikachu ex fra Ascended Heroes (8.995 kr.), Mega Charizard X ex (8.536 kr.), Zekrom ex (7.019 kr.) og Reshiram ex (5.799 kr.)." }
+    ];
+    var html = "";
+    tiers.forEach(function (tier) {
+      html += '<article class="rp-tier"><h3>' + tier.title + '</h3><p>' + tier.text + '</p>';
+      html += oddsLine("1 slab", O.base[tier.one], O.ci[tier.one].p95);
+      html += oddsLine("2 slabs", O.base[tier.two], O.ci[tier.two].p95);
+      html += '<p class="rp-muted">' + tier.extra + '</p></article>';
+    });
+    html += '<article class="rp-tier"><h3>De helt store slabs</h3><p>Chancen for at få præcis denne slab.</p>';
+    html += '<ul class="rp-tops">';
+    html += '<li><strong>Umbreon VMAX</strong> · 23.601 kr. · 1 slab: 0,2 %, 1 ud af 600 · 2 slabs: 0,3 %, 1 ud af 300</li>';
+    html += '<li><strong>Pikachu ex</strong>, Ascended Heroes · 8.995 kr. · 1 slab: 1 ud af 600 · 2 slabs: 1 ud af 300</li>';
+    html += '<li><strong>Mega Charizard X ex</strong> · 8.536 kr. · 1 slab: 1 ud af 600 · 2 slabs: 1 ud af 300</li>';
+    html += '</ul></article>';
+    document.getElementById("odds").innerHTML = html;
+
+    var waffle = "";
+    slabs.forEach(function (s) {
+      var cls = "w0";
+      if (s.dkk >= 5000) cls = "w4";
+      else if (s.dkk >= 2500) cls = "w3";
+      else if (s.dkk >= 1500) cls = "w2";
+      else if (s.dkk >= 750) cls = "w1";
+      waffle += '<i class="' + cls + '" title="' + esc(cards[s.card].name + " · " + kr(s.dkk)) + '"></i>';
+    });
+    document.getElementById("waffle").innerHTML = waffle;
+    document.getElementById("waffle-legend").innerHTML =
+      '<span><i style="background:#d9d4cc"></i>Under 750 kr.</span>' +
+      '<span><i style="background:#1f7a4d"></i>Mindst 750 kr.</span>' +
+      '<span><i style="background:#1d4ed8"></i>Mindst 1.500 kr.</span>' +
+      '<span><i style="background:#7c3aed"></i>Mindst 2.500 kr.</span>' +
+      '<span><i style="background:#c58b12"></i>Mindst 5.000 kr.</span>';
+
+    document.getElementById("typical").innerHTML =
+      '<h3>Typisk får du…</h3>' +
+      '<p>Den midterste slab er værd <strong>' + kr(median) + '</strong>. Halvdelen er mindre værd, og halvdelen er mere værd.</p>' +
+      '<p>De kort, der er flest af i puljen:</p>' +
+      '<ul class="rp-common">' +
+      '<li>59 Treecko, PSA 10 · ca. 649 kr.</li>' +
+      '<li>46 Sprigatito · ca. 952 kr.</li>' +
+      '<li>29 Fennekin · ca. 550 kr.</li>' +
+      '<li>29 Chimchar · ca. 250 kr.</li>' +
+      '<li>28 Espeon ex · ca. 698 kr.</li>' +
+      '</ul>';
+  }
+
   renderStats();
+  renderOdds();
   drawHist();
   drawPlot();
   renderDetail();
