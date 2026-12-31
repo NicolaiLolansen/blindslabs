@@ -236,3 +236,5 @@ footer.rp-section, footer{color:#c5d0e4}
   .sim-open{min-height:96px;border-radius:20px}
   .sim-dialog{border-radius:0}
 }
+
+html,body,dialog,.sim-modal,.sim-modal *,button,input,select{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif}
