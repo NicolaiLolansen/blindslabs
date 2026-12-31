@@ -652,6 +652,13 @@
   });
   renderSim();
 
+
+  document.querySelectorAll(".bk-thumb").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      choose(Number(btn.getAttribute("data-idx")), true);
+    });
+  });
+
   renderStats();
   drawHist();
   drawPlot();
