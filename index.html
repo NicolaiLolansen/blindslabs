@@ -5,20 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <title>RipNPlay BlindSlabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div lang="da" class="rp-root">
     <div class="rp-wrap">
-      <header>
+      <header class="rp-topbar">
         <div class="rp-kicker">Danish Card Tour · Vejle · 9.–10. januar</div>
         <h1>RipNPlay BlindSlabs</h1>
         <p class="rp-lead">Du betaler 750 kr. og får én tilfældig slab fra en pulje på 600. Her kan du se, hvor tit man får en slab, der er pengene værd.</p>
       </header>
 
       <div class="sim-launch">
-        <button type="button" class="sim-open" id="sim-open">Køb en slab (750 kr.)</button>
-        <p class="sim-launch-note">Prøv at købe en tilfældig slab fra puljen og se, hvad du får.</p>
+        <button type="button" class="sim-open" id="sim-open">
+          <span class="sim-open-label">Simuler et køb</span>
+          <span class="sim-open-sub">750 kr. pr. slab</span>
+        </button>
+        <p class="sim-launch-note">Træk en tilfældig slab fra puljen og se, om den er pengene værd.</p>
       </div>
 
       <section class="rp-section" id="gennemsnit">
@@ -100,16 +106,16 @@
     <div class="sim-backdrop" id="sim-backdrop"></div>
     <div class="sim-dialog" role="dialog" aria-modal="true" aria-labelledby="sim-title">
       <div class="sim-top">
-        <h2 id="sim-title">Køb en slab</h2>
+        <h2 id="sim-title">Simuler et køb</h2>
         <button type="button" class="sim-close" id="sim-close" aria-label="Luk">×</button>
       </div>
       <p class="sim-left" id="sim-left">600 slabs tilbage</p>
       <div class="sim-reveal" id="sim-reveal">
-        <p class="sim-empty">Tryk på “Køb en slab” og se, hvad du trækker.</p>
+        <p class="sim-empty">Tryk på “Simuler et køb” og se, hvad du trækker.</p>
       </div>
       <div class="sim-actions">
-        <button type="button" class="sim-buy" id="sim-buy">Køb en slab (750 kr.)</button>
-        <button type="button" class="sim-buy10" id="sim-buy10">Køb 10</button>
+        <button type="button" class="sim-buy" id="sim-buy">Simuler et køb</button>
+        <button type="button" class="sim-buy10" id="sim-buy10">Simuler 10 køb</button>
         <button type="button" class="sim-reset" id="sim-reset">Nulstil</button>
       </div>
       <div class="sim-history-wrap">

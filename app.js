@@ -146,7 +146,7 @@
     var html = '<div class="rp-detail">';
     html += '<img src="' + imgFor(slab) + '" alt="' + esc(c.name + " " + c.code + (grade === 8 ? " PSA 8" : "")) + '" width="168">';
     html += '<div style="min-width:0;flex:1">';
-    html += '<div style="font-size:13px;color:#5c5c5c">Slab ' + slab.order + ' i videoen · label #' + slab.crop + '</div>';
+    html += '<div style="font-size:13px;color:#9aa8c2">Slab ' + slab.order + ' i videoen · label #' + slab.crop + '</div>';
     html += '<h3 style="margin:4px 0 6px;font-size:24px;line-height:1.15">' + esc(c.name) + (grade === 8 ? ' <span class="rp-badge">PSA 8</span>' : '') + '</h3>';
     html += '<div style="font-size:14px;line-height:1.45">' + esc(c.set) + ' · ' + esc(c.code) + ' · ' + esc(c.lang) + (c.variant ? ' · ' + esc(c.variant) : '') + '</div>';
     html += '<div style="font-size:14px;margin-top:4px">PSA ' + grade + ' · ' + c.count + ' stk. i puljen · værdi ' + kr(slab.dkk) + ' (' + usd(slab.usd) + ')</div>';
@@ -165,11 +165,11 @@
       html += '<p style="margin:6px 0 0;font-size:14px">Prisen er en guidepris på ' + usd(c.usd) + ' (' + kr(c.dkk) + '), ikke et enkelt salg.</p>';
     }
     if (c.sourceLinks && sales.length > 0) {
-      html += '<p style="margin:8px 0 0;font-size:13px;color:#444">Courtyard viser salgene uden link til den enkelte annonce. Linket åbner Courtyards side for kortet.</p>';
+      html += '<p style="margin:8px 0 0;font-size:13px;color:#b7c2d6">Courtyard viser salgene uden link til den enkelte annonce. Linket åbner Courtyards side for kortet.</p>';
     }
     var srcName = c.kind === "pokeinvest" ? "PokeInvest" : c.kind === "courtyard" ? "Courtyard" : "GradeValue (PriceCharting)";
     html += '<p style="margin:10px 0 0;font-size:13px">Priskilde: <a href="' + esc(expand(c.source)) + '" target="_blank" rel="noreferrer">' + srcName + '</a>' + (c.kind === "guide" ? " · PriceCharting PSA 10-guide" : "") + '</p>';
-    html += '<p style="margin:6px 0 0;font-size:12px;color:#555">Billedet er slabben fra den oprindelige video.</p>';
+    html += '<p style="margin:6px 0 0;font-size:12px;color:#9aa8c2">Billedet er slabben fra den oprindelige video.</p>';
     html += '</div></div>';
     return html;
   }
@@ -183,7 +183,7 @@
       var is8 = p.slab.grade === 8;
       el.setAttribute("r", active ? 7 : is8 ? 5.5 : 4.2);
       el.setAttribute("fill-opacity", active ? 1 : 0.78);
-      el.setAttribute("stroke", active ? "#111" : "#fff");
+      el.setAttribute("stroke", active ? "#ffffff" : "#0e1628");
       el.setAttribute("stroke-width", active ? 2 : 0.6);
     });
     drawWhisker();
@@ -211,7 +211,7 @@
       var n = document.createElementNS(ns, "line");
       n.setAttribute("x1", x1); n.setAttribute("x2", x2);
       n.setAttribute("y1", yA); n.setAttribute("y2", yB);
-      n.setAttribute("stroke", "#111");
+      n.setAttribute("stroke", "#f4f7ff");
       n.setAttribute("stroke-width", "1.6");
       g.appendChild(n);
     }
@@ -232,20 +232,20 @@
       return n;
     }
     TICKS.forEach(function (t) {
-      svg.appendChild(el("line", { x1: ML, x2: VW - MR, y1: yOf(t), y2: yOf(t), stroke: "#e4e4e4" }));
-      var tx = el("text", { x: ML - 8, y: yOf(t) + 4, "text-anchor": "end", "font-size": "13", fill: "#444" });
+      svg.appendChild(el("line", { x1: ML, x2: VW - MR, y1: yOf(t), y2: yOf(t), stroke: "#243049" }));
+      var tx = el("text", { x: ML - 8, y: yOf(t) + 4, "text-anchor": "end", "font-size": "13", fill: "#c5d0e4" });
       tx.textContent = num(t);
       svg.appendChild(tx);
     });
-    var ylab = el("text", { x: 18, y: VH / 2, "text-anchor": "middle", "font-size": "13", fill: "#444", transform: "rotate(-90 18 " + VH / 2 + ")" });
+    var ylab = el("text", { x: 18, y: VH / 2, "text-anchor": "middle", "font-size": "13", fill: "#c5d0e4", transform: "rotate(-90 18 " + VH / 2 + ")" });
     ylab.textContent = "Værdi i kr.";
     svg.appendChild(ylab);
     GROUPS.forEach(function (g, i) {
       var plotW = VW - ML - MR;
       var gw = plotW / GROUPS.length;
       var x = ML + i * gw + gw / 2;
-      if (i > 0) svg.appendChild(el("line", { x1: ML + i * gw, x2: ML + i * gw, y1: MT, y2: VH - MB, stroke: "#f0f0f0" }));
-      var t = el("text", { x: x, y: VH - 28, "text-anchor": "middle", "font-size": "14", fill: "#333" });
+      if (i > 0) svg.appendChild(el("line", { x1: ML + i * gw, x2: ML + i * gw, y1: MT, y2: VH - MB, stroke: "#1c2740" }));
+      var t = el("text", { x: x, y: VH - 28, "text-anchor": "middle", "font-size": "14", fill: "#d5deee" });
       t.textContent = g;
       svg.appendChild(t);
     });
@@ -261,9 +261,9 @@
       var c = el("circle", {
         cx: p.x, cy: p.y,
         r: is8 ? 5.5 : 4.2,
-        fill: is8 ? "#1d4ed8" : over ? "#1f7a4d" : "#c4562a",
+        fill: is8 ? "#7aa2ff" : over ? "#f5c542" : "#ff6b6b",
         "fill-opacity": 0.78,
-        stroke: "#fff",
+        stroke: "#0e1628",
         "stroke-width": 0.6,
         "class": "dot"
       });
@@ -281,9 +281,9 @@
     });
 
     document.getElementById("legend").innerHTML =
-      '<span><i style="background:#1f7a4d"></i>Over 750 kr. (' + above + ')</span>' +
-      '<span><i style="background:#c4562a"></i>750 kr. eller mindre (' + (slabs.length - above) + ')</span>' +
-      '<span><i style="background:#1d4ed8;border-radius:2px"></i>PSA 8</span>';
+      '<span><i style="background:#f5c542"></i>Over 750 kr. (' + above + ')</span>' +
+      '<span><i style="background:#ff6b6b"></i>750 kr. eller mindre (' + (slabs.length - above) + ')</span>' +
+      '<span><i style="background:#7aa2ff;border-radius:2px"></i>PSA 8</span>';
   }
 
   function filteredSlabs() {
@@ -367,7 +367,7 @@
       return '<div class="rp-stat"><div class="rp-statlabel">' + s[0] + '</div><div class="rp-statvalue">' + s[1] + '</div><div class="rp-statdetail">' + s[2] + '</div></div>';
     }).join("");
     document.getElementById("sens").innerHTML = scenarios.map(function (s) {
-      return '<div class="rp-sensrow"><div><strong>' + s.label + '</strong><div class="rp-muted">' + s.detail + '</div></div><div class="rp-track"><div class="rp-fill" style="width:' + (s.value / 1000 * 100) + '%;background:' + (s.value >= PRICE ? "#1f7a4d" : "#c4562a") + '"></div><div class="rp-refline"></div></div><div class="rp-sensval"><strong>' + kr(s.value) + '</strong><div class="rp-muted">ROI ' + pct(roi(s.value)) + '</div></div></div>';
+      return '<div class="rp-sensrow"><div><strong>' + s.label + '</strong><div class="rp-muted">' + s.detail + '</div></div><div class="rp-track"><div class="rp-fill" style="width:' + (s.value / 1000 * 100) + '%;background:' + (s.value >= PRICE ? "#f5c542" : "#ff6b6b") + '"></div><div class="rp-refline"></div></div><div class="rp-sensval"><strong>' + kr(s.value) + '</strong><div class="rp-muted">ROI ' + pct(roi(s.value)) + '</div></div></div>';
     }).join("");
     document.getElementById("treecko").textContent = "Næsten alle slabs i puljen er PSA 10. Én Treecko, nummer 540 i videoen, er dog mærket PSA 8. Den er sat til 325 kr. De andre 59 Treecko er PSA 10 og sat til " + kr(cards[84].dkk) + ".";
     var sig = num(UNC.defaultSigma, 2);
@@ -391,14 +391,14 @@
       r.setAttribute("y", Y(b.n));
       r.setAttribute("width", w);
       r.setAttribute("height", Math.max(0, Y(0) - Y(b.n)));
-      r.setAttribute("fill", "#1f7a4d");
+      r.setAttribute("fill", "#f5c542");
       r.setAttribute("fill-opacity", "0.78");
       svg.appendChild(r);
     });
     var axis = document.createElementNS(ns, "line");
     axis.setAttribute("x1", ML2); axis.setAttribute("x2", W - MR2);
     axis.setAttribute("y1", Y(0)); axis.setAttribute("y2", Y(0));
-    axis.setAttribute("stroke", "#ccc");
+    axis.setAttribute("stroke", "#3a4a68");
     svg.appendChild(axis);
     [650, 700, 750, 800, 850, 900, 950, 1000].forEach(function (t) {
       if (t < x0 || t > x1) return;
@@ -509,8 +509,8 @@
     document.getElementById("waffle").innerHTML = waffle;
     document.getElementById("waffle-legend").innerHTML =
       '<span><i style="background:#d9d4cc"></i>Under 750 kr.</span>' +
-      '<span><i style="background:#1f7a4d"></i>Mindst 750 kr.</span>' +
-      '<span><i style="background:#1d4ed8"></i>Mindst 1.500 kr.</span>' +
+      '<span><i style="background:#f5c542"></i>Mindst 750 kr.</span>' +
+      '<span><i style="background:#7aa2ff"></i>Mindst 1.500 kr.</span>' +
       '<span><i style="background:#7c3aed"></i>Mindst 2.500 kr.</span>' +
       '<span><i style="background:#c58b12"></i>Mindst 5.000 kr.</span>';
 
@@ -563,10 +563,10 @@
     var buy10 = document.getElementById("sim-buy10");
     buy.disabled = left === 0;
     buy10.disabled = left === 0;
-    buy.textContent = simPulls.length ? "Køb en til (750 kr.)" : "Køb en slab (750 kr.)";
+    buy.textContent = simPulls.length ? "Simuler et køb til" : "Simuler et køb";
     var reveal = document.getElementById("sim-reveal");
     if (!simPulls.length) {
-      reveal.innerHTML = '<p class="sim-empty">Tryk på “Køb en slab” og se, hvad du trækker.</p>';
+      reveal.innerHTML = '<p class="sim-empty">Tryk på “Simuler et køb” og se, hvad du trækker.</p>';
     } else {
       var idx = simPulls[simPulls.length - 1];
       var slab = slabs[idx];
